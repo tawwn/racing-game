@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX RACING</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #00e5ff;
+    --red: #ff4444;
+    --gold: #ffd700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .screen {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    position: absolute;
+    top: 0; left: 0;
+  }
+  .screen.active { display: flex; }
+
+  /* ===== USERNAME SCREEN ===== */
+  #screen-username {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 70%);
+  }
+
+  .username-card {
+    background: linear-gradient(160deg, #1e1e1e, #141414);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 56px;
+    text-align: center;
+    width: 480px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  }
+
+  .player-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+
+  .avatar-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+    border: 2px solid var(--border);
+    margin: 0 auto 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+
+  .username-label {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .username-input {
+    width: 100%;
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 32px;
+  }
+  .username-input:focus { border-color: var(--accent); }
+
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 16px 40px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+
+  /* ===== CAR SELECT ===== */
+  #screen-car {
+    padding: 48px 64px;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .screen-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    margin-bottom: 40px;
+  }
+
+  .car-layout {
+    display: flex;
+    gap: 32px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .car-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    flex: 1;
+    align-content: start;
+  }
+
+  .car-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    aspect-ratio: 4/3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .car-card:hover { border-color: #555; background: var(--surface2); }
+  .car-card.selected { border-color: var(--text); background: var(--surface2); }
+
+  .car-emoji { font-size: 52px; }
+  .car-name { font-size: 12px; color: var(--muted); text-align: center; font-weight: 500; }
+
+  .car-detail {
+    width: 280px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .detail-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .stat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stat-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .stat-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%;
+    background: var(--text);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .stat-item { font-size: 12px; color: var(--muted); }
+  .stat-item span { display: block; color: var(--text); font-weight: 500; font-size: 14px; margin-top: 2px; }
+
+  /* ===== CIRCUIT SELECT ===== */
+  #screen-circuit {
+    padding: 48px 64px;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .circuit-layout {
+    display: flex;
+    gap: 32px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .circuit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 260px;
+    overflow-y: auto;
+  }
+
+  .circuit-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .circuit-item:hover { border-color: #555; }
+  .circuit-item.selected { border-color: var(--text); }
+  .circuit-item h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .circuit-item p { font-size: 11px; color: var(--muted); }
+
+  .circuit-preview {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .track-display {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .track-svg { width: 100%; height: 200px; }
+
+  .circuit-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .cstat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .cstat-label { font-size: 11px; color: var(--muted); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; font-weight: 600; margin-bottom: 6px; }
+  .cstat-value { font-size: 22px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
+
+  .btn-start {
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 16px;
+    width: 100%;
+  }
+  .btn-start:hover { background: var(--accent); }
+
+  /* ===== RACING SCREEN ===== */
+  #screen-race {
+    flex-direction: column;
+    background: #0d1a2e;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .race-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #1a3a5c 0%, #0d1a2e 40%, #0a0a0a 100%);
+  }
+
+  .race-road {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 60%;
+    background: linear-gradient(180deg, #222 0%, #333 100%);
+    clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+  }
+
+  .race-road-lines {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 60%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 20px;
+    animation: roadScroll 0.3s linear infinite;
+  }
+
+  @keyframes roadScroll {
+    from { transform: translateX(-50%) translateY(0); }
+    to { transform: translateX(-50%) translateY(60px); }
+  }
+
+  .road-stripe {
+    background: #fff;
+    height: 40px;
+    width: 6px;
+    opacity: 0.6;
+    border-radius: 3px;
+  }
+
+  .race-hud-top {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 32px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+  }
+
+  .hud-stat { text-align: center; }
+  .hud-label { font-size: 10px; color: var(--muted); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 2px; font-weight: 600; }
+  .hud-value { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; margin-top: 2px; }
+
+  .race-car-area {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    z-index: 5;
+    padding-bottom: 80px;
+  }
+
+  .player-car {
+    font-size: 80px;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.8));
+    animation: carBounce 0.4s ease-in-out infinite alternate;
+    cursor: default;
+    user-select: none;
+  }
+
+  @keyframes carBounce {
+    from { transform: translateY(0) rotate(-2deg); }
+    to { transform: translateY(-6px) rotate(2deg); }
+  }
+
+  .race-controls {
+    position: relative;
+    z-index: 10;
+    padding: 20px 32px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    background: rgba(0,0,0,0.5);
+  }
+
+  .race-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 14px 32px;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .race-btn:hover, .race-btn.active { background: rgba(0,229,255,0.2); border-color: var(--accent); color: var(--accent); }
+  .race-btn.gas { background: rgba(0,229,255,0.15); border-color: var(--accent); color: var(--accent); }
+
+  .progress-bar-outer {
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    margin: 0 32px;
+    border-radius: 2px;
+    position: relative;
+    z-index: 10;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .rival-cars {
+    position: absolute;
+    top: 100px;
+    left: 0; right: 0;
+    z-index: 4;
+    display: flex;
+    justify-content: space-around;
+    padding: 0 60px;
+    pointer-events: none;
+  }
+  .rival { font-size: 28px; opacity: 0.7; animation: rivalMove 1s ease-in-out infinite alternate; }
+  .rival:nth-child(2) { animation-delay: 0.3s; font-size: 20px; opacity: 0.5; }
+  .rival:nth-child(3) { animation-delay: 0.6s; font-size: 14px; opacity: 0.3; }
+
+  @keyframes rivalMove {
+    from { transform: translateY(0) translateX(-10px); }
+    to { transform: translateY(-8px) translateX(10px); }
+  }
+
+  /* ===== RESULT SCREENS ===== */
+  #screen-win, #screen-lose {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .result-bg-win { background: linear-gradient(180deg, #0d2a30 0%, #0a1520 50%, #0a0a0a 100%); }
+  .result-bg-lose { background: linear-gradient(180deg, #2a0d0d 0%, #1a0808 50%, #0a0a0a 100%); }
+
+  .result-banner {
+    padding: 24px 80px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .result-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 96px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    line-height: 1;
+  }
+  .win-text { color: var(--accent); }
+  .lose-text { color: var(--red); }
+
+  .result-subtitle {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-top: 8px;
+  }
+  .win-sub { color: var(--accent); }
+  .lose-sub { color: var(--red); }
+
+  .result-time {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 8px 0 32px;
+  }
+  .result-time span { color: var(--text); }
+
+  .result-buttons {
+    display: flex;
+    gap: 16px;
+  }
+
+  .btn-result {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 40px;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-result:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.1); }
+  .btn-result.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn-result.primary:hover { background: var(--accent); border-color: var(--accent); }
+
+  /* ===== LEADERBOARD ===== */
+  #screen-leaderboard {
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+
+  .lb-card {
+    background: linear-gradient(160deg, #1c1c1c, #131313);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 760px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  }
+
+  .lb-header {
+    background: linear-gradient(90deg, #1e1e1e, #252525);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lb-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+
+  .lb-username { font-size: 20px; font-weight: 600; }
+  .lb-time-tag { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .lb-pos { font-family: 'Barlow Condensed', sans-serif; font-size: 42px; font-weight: 900; margin-left: auto; }
+
+  .lb-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lb-tab {
+    flex: 1;
+    padding: 16px;
+    text-align: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .lb-tab.active { color: var(--text); border-bottom-color: var(--text); background: rgba(255,255,255,0.03); }
+
+  .lb-table-header {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr 120px;
+    padding: 12px 32px;
+    font-size: 11px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 2px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lb-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr 120px;
+    padding: 16px 32px;
+    align-items: center;
+    border-bottom: 1px solid rgba(42,42,42,0.5);
+    transition: background 0.15s;
+  }
+  .lb-row:hover { background: rgba(255,255,255,0.02); }
+  .lb-row.highlight { background: rgba(255,255,255,0.04); }
+  .lb-row.gold { background: rgba(255,215,0,0.05); }
+
+  .lb-pos-num { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; }
+  .lb-pos-num.p1 { color: var(--gold); }
+  .lb-pos-num.p2 { color: #c0c0c0; }
+  .lb-pos-num.p3 { color: #cd7f32; }
+
+  .lb-player-cell { display: flex; align-items: center; gap: 12px; }
+  .lb-mini-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .lb-player-name { font-size: 15px; font-weight: 500; }
+  .lb-car-name { font-size: 14px; color: var(--muted); }
+  .lb-time-val { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; }
+
+  .lb-footer {
+    padding: 20px 32px;
+    display: flex;
+    gap: 12px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== OVERLAY ===== */
+  .overlay-msg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.8);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 48px;
+    text-align: center;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .overlay-msg.show { opacity: 1; }
+  .overlay-msg-text { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<!-- USERNAME SCREEN -->
+<div id="screen-username" class="screen">
+  <div class="username-card">
+    <div class="player-badge" id="username-badge">RACE COMPLETE</div>
+    <div class="avatar-circle">🏎️</div>
+    <div class="username-label">Please enter username</div>
+    <input type="text" class="username-input" id="username-input" placeholder="Your name..." maxlength="20" />
+    <button class="btn-primary" onclick="submitUsername()">VIEW LEADERBOARD</button>
+  </div>
+</div>
+
+<!-- CAR SELECT SCREEN -->
+<div id="screen-car" class="screen active">
+  <div class="screen-title">SELECT YOUR VEHICLE</div>
+  <div class="car-layout">
+    <div class="car-grid" id="car-grid"></div>
+    <div class="car-detail">
+      <div class="detail-title">Detail</div>
+      <div class="stat-row">
+        <div class="stat-label"><span>TOP SPEED</span><span id="d-speed">350 km/h</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="sb-speed" style="width:90%"></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-label"><span>ACCELERATION</span><span id="d-accel">3.0 s</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="sb-accel" style="width:85%"></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-label"><span>HANDLING</span><span id="d-handle">9/10</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="sb-handle" style="width:90%"></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-label"><span>BRAKE</span><span id="d-brake">8/10</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="sb-brake" style="width:80%"></div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-item">Weight<span id="d-weight">1,255 kg</span></div>
+        <div class="stat-item">Power<span id="d-power">950 hp</span></div>
+      </div>
+      <button class="btn-primary" onclick="selectCar()" style="margin-top:auto">Select Vehicle</button>
+    </div>
+  </div>
+</div>
+
+<!-- CIRCUIT SELECT SCREEN -->
+<div id="screen-circuit" class="screen">
+  <div class="screen-title">SELECT CIRCUIT</div>
+  <div class="circuit-layout">
+    <div class="circuit-list" id="circuit-list"></div>
+    <div class="circuit-preview">
+      <div class="track-display">
+        <svg class="track-svg" id="track-svg" viewBox="0 0 500 200"></svg>
+      </div>
+      <div class="circuit-stats">
+        <div class="cstat"><div class="cstat-label">TRACK LENGTH</div><div class="cstat-value" id="c-length">5.91 km</div></div>
+        <div class="cstat"><div class="cstat-label">TOTAL TURNS</div><div class="cstat-value" id="c-turns">18</div></div>
+        <div class="cstat"><div class="cstat-label">RECORD LAP</div><div class="cstat-value" id="c-record">1:27.097</div></div>
+      </div>
+      <button class="btn-start" onclick="startRace()">START RACE</button>
+    </div>
+  </div>
+</div>
+
+<!-- RACE SCREEN -->
+<div id="screen-race" class="screen">
+  <div class="race-bg"></div>
+  <div class="race-road"></div>
+  <div class="race-road-lines" id="road-lines"></div>
+
+  <div class="rival-cars">
+    <div class="rival">🚗</div>
+    <div class="rival">🏎️</div>
+    <div class="rival">🚙</div>
+  </div>
+
+  <div class="race-hud-top">
+    <div class="hud-stat">
+      <div class="hud-label">PROGRESS</div>
+      <div class="hud-value" id="hud-progress">0%</div>
+    </div>
+    <div style="flex:1; padding: 0 32px; display:flex; align-items:flex-end;">
+      <div class="progress-bar-outer" style="width:100%; margin:0;">
+        <div class="progress-bar-fill" id="race-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="hud-stat">
+      <div class="hud-label">TIME</div>
+      <div class="hud-value" id="hud-time">00:00.000</div>
+    </div>
+    <div class="hud-stat" style="margin-left:32px">
+      <div class="hud-label">POSITION</div>
+      <div class="hud-value" id="hud-pos">5/8</div>
+    </div>
+  </div>
+
+  <div class="race-car-area">
+    <div class="player-car" id="player-car">🏎️</div>
+  </div>
+
+  <div class="race-controls">
+    <button class="race-btn" id="btn-left" onmousedown="steerLeft(true)" onmouseup="steerLeft(false)">◀ LEFT</button>
+    <button class="race-btn gas" id="btn-gas" onclick="boostSpeed()">⚡ BOOST</button>
+    <button class="race-btn" id="btn-right" onmousedown="steerRight(true)" onmouseup="steerRight(false)">RIGHT ▶</button>
+  </div>
+
+  <div class="overlay-msg" id="race-overlay">
+    <div class="overlay-msg-text" id="race-overlay-text">GO!</div>
+  </div>
+</div>
+
+<!-- WIN SCREEN -->
+<div id="screen-win" class="screen result-bg-win">
+  <div class="result-banner">
+    <div class="result-title win-text">WIN!</div>
+    <div class="result-subtitle win-sub">1ST PLACE</div>
+  </div>
+  <div class="result-time">Your time: <span id="win-time">1:45.203</span></div>
+  <div class="result-buttons">
+    <button class="btn-result" onclick="goToLeaderboard()">VIEW LEADERBOARD</button>
+    <button class="btn-result primary" onclick="restart()">RACE AGAIN</button>
+  </div>
+</div>
+
+<!-- LOSE SCREEN -->
+<div id="screen-lose" class="screen result-bg-lose">
+  <div class="result-banner">
+    <div class="result-title lose-text">LOSES!</div>
+    <div class="result-subtitle lose-sub">TIME OUT</div>
+  </div>
+  <div class="result-time">Your time: <span id="lose-time">—</span></div>
+  <div class="result-buttons">
+    <button class="btn-result" onclick="goToLeaderboard()">LEADERBOARD</button>
+    <button class="btn-result primary" onclick="restart()">TRY AGAIN</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lb-card">
+    <div class="lb-header">
+      <div class="lb-avatar">🏎️</div>
+      <div>
+        <div class="lb-username" id="lb-username">Player</div>
+        <div class="lb-time-tag" id="lb-time-tag">Time: —</div>
+      </div>
+      <div class="lb-pos" id="lb-pos">#1/1</div>
+    </div>
+    <div class="lb-tabs">
+      <div class="lb-tab active" id="tab-round" onclick="switchTab('round')">THIS ROUND</div>
+      <div class="lb-tab" id="tab-alltime" onclick="switchTab('alltime')">ALL TIME</div>
+    </div>
+    <div class="lb-table-header">
+      <span>POS.</span><span>PLAYER</span><span>CAR NAME</span><span>TIME</span>
+    </div>
+    <div id="lb-rows"></div>
+    <div class="lb-footer">
+      <button class="btn-result primary" onclick="restart()" style="padding:12px 28px">RACE AGAIN</button>
+      <button class="btn-result" onclick="restart()" style="padding:12px 28px">NEW GAME</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CARS = [
+  { name: "Ferrari - Laferrari", emoji: "🔴", speed: 350, accel: 3.0, handle: 9, brake: 9, weight: "1,255 kg", power: "950 hp", skill: 95 },
+  { name: "Maserati - MC20",     emoji: "⚪", speed: 325, accel: 2.9, handle: 9, brake: 8, weight: "1,470 kg", power: "630 hp", skill: 88 },
+  { name: "Bentley - Continental GT", emoji: "🟢", speed: 335, accel: 3.6, handle: 7, brake: 8, weight: "2,244 kg", power: "626 hp", skill: 75 },
+  { name: "Aston Martin - DB12", emoji: "🔵", speed: 325, accel: 3.5, handle: 8, brake: 8, weight: "1,760 kg", power: "671 hp", skill: 80 },
+  { name: "Lamborghini - Aventador", emoji: "🟡", speed: 350, accel: 2.8, handle: 9, brake: 9, weight: "1,575 kg", power: "769 hp", skill: 92 },
+  { name: "McLaren - P1",       emoji: "🟠", speed: 350, accel: 2.8, handle: 10, brake: 10, weight: "1,395 kg", power: "903 hp", skill: 97 },
+];
+
+const CIRCUITS = [
+  { name: "Silver Stone", country: "United Kingdom", length: "5.91 km", turns: 18, record: "1:27.097", difficulty: 0.9, svgPath: "M80,80 C80,40 140,30 200,50 C260,70 280,30 340,40 C400,50 420,90 410,130 C400,160 380,170 340,165 C300,160 280,170 250,165 C220,160 200,170 170,165 C130,155 80,120 80,80 Z" },
+  { name: "Monza",        country: "Italy",          length: "5.79 km", turns: 11, record: "1:21.046", difficulty: 1.0, svgPath: "M60,100 L150,40 L300,40 L380,80 L400,130 L340,160 L200,160 L120,150 Z" },
+  { name: "Suzuka",       country: "Japan",          length: "5.81 km", turns: 18, record: "1:30.983", difficulty: 0.8, svgPath: "M80,50 C120,30 200,35 240,60 C270,80 260,110 240,120 C200,140 160,130 150,150 C140,170 170,180 200,175 C260,165 340,145 380,115 C410,90 400,55 370,45 C330,30 200,20 130,30" },
+  { name: "Nürburgring",  country: "Germany",        length: "20.8 km", turns: 73, record: "5:19.540", difficulty: 0.6, svgPath: "M60,100 C60,60 100,30 160,40 C220,50 250,80 280,70 C310,60 330,30 370,35 C410,40 430,80 420,120 C410,155 370,165 330,155 C290,145 250,155 220,165 C180,175 140,165 110,145 C80,125 60,130 60,100 Z" },
+  { name: "Monaco",       country: "Monaco",         length: "3.34 km", turns: 19, record: "1:10.166", difficulty: 0.7, svgPath: "M100,130 L120,60 L200,40 L280,60 L360,80 L400,120 L380,155 L300,165 L200,165 L130,155 Z" },
+];
+
+// Game state
+let players = [];
+let currentPlayerIdx = 0;
+let selectedCar = CARS[0];
+let selectedCircuit = CIRCUITS[0];
+let currentPlayer = {};
+let roundResults = [];
+let allTimeResults = [];
+let raceTimer = null;
+let raceStartTime = null;
+let raceProgress = 0;
+let raceInterval = null;
+let activeTab = 'round';
+let boostCount = 3;
+
+// Load alltime from storage
+try {
+  const saved = localStorage.getItem('apexAllTime');
+  if (saved) allTimeResults = JSON.parse(saved);
+} catch(e) {}
+
+function goToScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function submitUsername() {
+  const val = document.getElementById('username-input').value.trim();
+  if (!val) { document.getElementById('username-input').focus(); return; }
+  currentPlayer.name = val;
+  document.getElementById('username-input').value = '';
+  // Now save the result with name
+  roundResults.push({ ...currentPlayer });
+  allTimeResults.push({ ...currentPlayer });
+  allTimeResults.sort((a, b) => a.timeMs - b.timeMs);
+  try { localStorage.setItem('apexAllTime', JSON.stringify(allTimeResults.slice(0, 50))); } catch(e) {}
+  showLeaderboard();
+}
+
+function buildCarGrid() {
+  const grid = document.getElementById('car-grid');
+  grid.innerHTML = '';
+  CARS.forEach((car, i) => {
+    const card = document.createElement('div');
+    card.className = 'car-card' + (i === 0 ? ' selected' : '');
+    card.innerHTML = `<div class="car-emoji">${car.emoji}</div><div class="car-name">${car.name}</div>`;
+    card.onclick = () => {
+      document.querySelectorAll('.car-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedCar = car;
+      updateCarDetail(car);
+    };
+    grid.appendChild(card);
+  });
+  selectedCar = CARS[0];
+  updateCarDetail(CARS[0]);
+}
+
+function updateCarDetail(car) {
+  document.getElementById('d-speed').textContent = car.speed + ' km/h';
+  document.getElementById('d-accel').textContent = car.accel + ' s';
+  document.getElementById('d-handle').textContent = car.handle + '/10';
+  document.getElementById('d-brake').textContent = car.brake + '/10';
+  document.getElementById('d-weight').textContent = car.weight;
+  document.getElementById('d-power').textContent = car.power;
+  document.getElementById('sb-speed').style.width = (car.speed / 360 * 100) + '%';
+  document.getElementById('sb-accel').style.width = ((4 - car.accel) / 2 * 100) + '%';
+  document.getElementById('sb-handle').style.width = (car.handle * 10) + '%';
+  document.getElementById('sb-brake').style.width = (car.brake * 10) + '%';
+}
+
+function selectCar() {
+  currentPlayer.car = selectedCar;
+  buildCircuitList();
+  goToScreen('screen-circuit');
+}
+
+const TRACK_SVGS = [
+  `<path d="M80,80 C80,40 140,30 200,50 C260,70 280,30 340,40 C400,50 420,90 410,130 C400,160 380,170 340,165 C300,160 280,170 250,165 C220,160 200,170 170,165 C130,155 80,120 80,80 Z" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/>`,
+  `<path d="M60,100 L150,40 L300,40 L380,80 L400,130 L340,160 L200,160 L120,150 Z" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  `<path d="M80,50 C120,30 200,35 240,60 C270,80 260,110 240,120 C200,140 160,130 150,150 C140,170 170,180 200,175 C260,165 340,145 380,115 C410,90 400,55 370,45 C330,30 200,20 130,30" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/>`,
+  `<path d="M60,100 C60,60 100,30 160,40 C220,50 250,80 280,70 C310,60 330,30 370,35 C410,40 430,80 420,120 C410,155 370,165 330,155 C290,145 250,155 220,165 C180,175 140,165 110,145 C80,125 60,130 60,100 Z" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/>`,
+  `<path d="M100,130 L120,60 L200,40 L280,60 L360,80 L400,120 L380,155 L300,165 L200,165 L130,155 Z" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+];
+
+function buildCircuitList() {
+  const list = document.getElementById('circuit-list');
+  list.innerHTML = '';
+  CIRCUITS.forEach((c, i) => {
+    const item = document.createElement('div');
+    item.className = 'circuit-item' + (i === 0 ? ' selected' : '');
+    item.innerHTML = `<h3>${c.name}</h3><p>${c.country} · ${c.length} · ${c.turns} turns</p>`;
+    item.onclick = () => {
+      document.querySelectorAll('.circuit-item').forEach(el => el.classList.remove('selected'));
+      item.classList.add('selected');
+      selectedCircuit = c;
+      updateCircuitPreview(c, i);
+    };
+    list.appendChild(item);
+  });
+  selectedCircuit = CIRCUITS[0];
+  updateCircuitPreview(CIRCUITS[0], 0);
+}
+
+function updateCircuitPreview(c, idx) {
+  document.getElementById('c-length').textContent = c.length;
+  document.getElementById('c-turns').textContent = c.turns;
+  document.getElementById('c-record').textContent = c.record;
+  const svg = document.getElementById('track-svg');
+  svg.innerHTML = `<rect width="500" height="200" fill="#111" rx="8"/>${TRACK_SVGS[idx % TRACK_SVGS.length]}<text x="400" y="25" fill="white" font-family="Barlow Condensed" font-size="14" font-weight="700">${c.name}</text>`;
+}
+
+function startRace() {
+  currentPlayer.circuit = selectedCircuit;
+  boostCount = 3;
+  raceProgress = 0;
+  document.getElementById('hud-progress').textContent = '0%';
+  document.getElementById('race-progress-fill').style.width = '0%';
+  document.getElementById('hud-pos').textContent = '8/8';
+  document.getElementById('player-car').textContent = selectedCar.emoji || '🏎️';
+  goToScreen('screen-race');
+  buildRoadLines();
+  showCountdown();
+}
+
+function buildRoadLines() {
+  const c = document.getElementById('road-lines');
+  c.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'road-stripe';
+    c.appendChild(d);
+  }
+}
+
+function showCountdown() {
+  const overlay = document.getElementById('race-overlay');
+  const text = document.getElementById('race-overlay-text');
+  const msgs = ['3', '2', '1', 'GO!'];
+  let i = 0;
+  overlay.classList.add('show');
+  const iv = setInterval(() => {
+    text.textContent = msgs[i++];
+    if (i >= msgs.length) {
+      clearInterval(iv);
+      setTimeout(() => overlay.classList.remove('show'), 600);
+      beginRace();
+    }
+  }, 700);
+}
+
+function beginRace() {
+  raceStartTime = Date.now();
+  const totalTime = 30000 + (1 - selectedCircuit.difficulty) * 20000;
+  const carSkill = selectedCar.skill / 100;
+
+  raceInterval = setInterval(() => {
+    const elapsed = Date.now() - raceStartTime;
+    const speedFactor = carSkill * selectedCircuit.difficulty;
+    raceProgress = Math.min(100, (elapsed / totalTime) * 100 * speedFactor);
+
+    document.getElementById('hud-progress').textContent = Math.floor(raceProgress) + '%';
+    document.getElementById('race-progress-fill').style.width = raceProgress + '%';
+
+    const ms = elapsed;
+    const mins = Math.floor(ms / 60000);
+    const secs = Math.floor((ms % 60000) / 1000);
+    const milli = ms % 1000;
+    document.getElementById('hud-time').textContent =
+      String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0') + '.' + String(milli).padStart(3,'0');
+
+    // Position simulation
+    const pos = Math.max(1, Math.round(8 - (raceProgress / 100 * 7 * carSkill)));
+    document.getElementById('hud-pos').textContent = pos + '/8';
+
+    if (raceProgress >= 100) {
+      clearInterval(raceInterval);
+      finishRace(elapsed, pos);
+    } else if (elapsed > totalTime * 1.4) {
+      clearInterval(raceInterval);
+      failRace(elapsed);
+    }
+  }, 100);
+}
+
+function boostSpeed() {
+  if (boostCount <= 0) return;
+  boostCount--;
+  raceProgress = Math.min(100, raceProgress + 8);
+  const btn = document.getElementById('btn-gas');
+  btn.textContent = `⚡ BOOST (${boostCount})`;
+  if (boostCount === 0) { btn.style.opacity = '0.4'; btn.disabled = true; }
+  showOverlayMsg('BOOST!');
+}
+
+function steerLeft(on) {
+  document.getElementById('btn-left').classList.toggle('active', on);
+}
+function steerRight(on) {
+  document.getElementById('btn-right').classList.toggle('active', on);
+}
+
+function showOverlayMsg(msg) {
+  const o = document.getElementById('race-overlay');
+  const t = document.getElementById('race-overlay-text');
+  t.textContent = msg;
+  o.classList.add('show');
+  setTimeout(() => o.classList.remove('show'), 500);
+}
+
+function formatTime(ms) {
+  const mins = Math.floor(ms / 60000);
+  const secs = Math.floor((ms % 60000) / 1000);
+  const milli = ms % 1000;
+  return mins + ':' + String(secs).padStart(2,'0') + '.' + String(milli).padStart(3,'0');
+}
+
+function finishRace(elapsed, pos) {
+  const timeStr = formatTime(elapsed);
+  currentPlayer.time = timeStr;
+  currentPlayer.pos = pos;
+  currentPlayer.timeMs = elapsed;
+  currentPlayer.won = true;
+
+  document.getElementById('win-time').textContent = timeStr;
+  goToScreen('screen-win');
+}
+
+function failRace(elapsed) {
+  currentPlayer.time = '—';
+  currentPlayer.pos = 8;
+  currentPlayer.timeMs = 999999;
+  currentPlayer.won = false;
+
+  document.getElementById('lose-time').textContent = 'DNF';
+  goToScreen('screen-lose');
+}
+
+function goToLeaderboard() {
+  // Show username entry first
+  const badge = document.getElementById('username-badge');
+  if (currentPlayer.won) {
+    badge.textContent = '🏆 RACE COMPLETE — ' + (currentPlayer.time || '');
+    badge.style.color = 'var(--accent)';
+  } else {
+    badge.textContent = 'RACE OVER';
+    badge.style.color = 'var(--red)';
+  }
+  goToScreen('screen-username');
+  setTimeout(() => document.getElementById('username-input').focus(), 300);
+}
+
+function showLeaderboard() {
+  const sorted = [...roundResults].sort((a, b) => a.timeMs - b.timeMs);
+  const playerRank = sorted.findIndex(r => r.name === currentPlayer.name && r.timeMs === currentPlayer.timeMs);
+
+  document.getElementById('lb-username').textContent = currentPlayer.name || 'Player';
+  document.getElementById('lb-time-tag').textContent = 'Time: ' + (currentPlayer.time || '—');
+  document.getElementById('lb-pos').textContent = '#' + (playerRank + 1) + '/' + sorted.length;
+
+  activeTab = 'round';
+  renderLeaderboard();
+  goToScreen('screen-leaderboard');
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('tab-round').classList.toggle('active', tab === 'round');
+  document.getElementById('tab-alltime').classList.toggle('active', tab === 'alltime');
+  renderLeaderboard();
+}
+
+function renderLeaderboard() {
+  const data = activeTab === 'round'
+    ? [...roundResults].sort((a, b) => a.timeMs - b.timeMs)
+    : [...allTimeResults].sort((a, b) => a.timeMs - b.timeMs);
+
+  const container = document.getElementById('lb-rows');
+  container.innerHTML = '';
+
+  if (data.length === 0) {
+    container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted)">No results yet</div>';
+    return;
+  }
+
+  data.slice(0, 8).forEach((r, i) => {
+    const row = document.createElement('div');
+    const isCurrent = r.name === currentPlayer.name && r.timeMs === currentPlayer.timeMs;
+    row.className = 'lb-row' + (isCurrent ? ' highlight' : '') + (i === 0 ? ' gold' : '');
+    const posClass = i === 0 ? 'p1' : i === 1 ? 'p2' : i === 2 ? 'p3' : '';
+    row.innerHTML = `
+      <div class="lb-pos-num ${posClass}">${i + 1}</div>
+      <div class="lb-player-cell">
+        <div class="lb-mini-avatar">👤</div>
+        <div class="lb-player-name">${r.name}</div>
+      </div>
+      <div class="lb-car-name">${r.car ? r.car.name.replace(' - ', ' ') : '—'}</div>
+      <div class="lb-time-val">${r.time || '—'}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function restart() {
+  currentPlayer = { name: currentPlayer.name || '' };
+  selectedCar = CARS[0];
+  selectedCircuit = CIRCUITS[0];
+  boostCount = 3;
+  if (raceInterval) clearInterval(raceInterval);
+  buildCarGrid();
+  goToScreen('screen-car');
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (document.getElementById('screen-race').classList.contains('active')) {
+    if (e.code === 'Space' || e.code === 'ArrowUp') boostSpeed();
+  }
+  if (document.getElementById('screen-username').classList.contains('active')) {
+    if (e.code === 'Enter') submitUsername();
+  }
+  if (document.getElementById('screen-car').classList.contains('active')) {
+    if (e.code === 'Enter') selectCar();
+  }
+});
+
+// Init: build car grid on load
+buildCarGrid();
+</script>
+</body>
+</html>
